@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>محوّل الإشارة التناظرية إلى رقمية (ADC)</title>
+<meta name="claude:search" content="درس تفاعلي بالعربية عن محوّل A/D (ADC) لطلبة دبلوم الإلكترونيات الصناعية والتحكم. يحتوي محاكاة للتقطيع والتكميم، حاسبة للدقة (LSB) والشيفرة الثنائية، شرح أنواع المحولات، أمثلة حقلية مثل حلقة 4-20mA، واختبار قصير. يشبه أدوات تعليم الإلكترونيات التفاعلية. فيه أيضًا دائرة محوّل Flash تفاعلية: سلم مقاومات ومقارنات ومشفر أولوية تتغير مع جهد الدخل.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f2;--surface:#fff;--ink:#16222b;--mute:#5a6b75;--line:#cfd9d6;--sig:#1b6ca8;--q:#d9780f;--ok:#2a8a5a;--bad:#c0392b;--grid:#dfe7e4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12191e;--surface:#1a242b;--ink:#e6eef0;--mute:#9db0b8;--line:#2f3f48;--sig:#5db4ee;--q:#f0a04b;--ok:#5fd09a;--bad:#ff8b7b;--grid:#22313a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12191e;--surface:#1a242b;--ink:#e6eef0;--mute:#9db0b8;--line:#2f3f48;--sig:#5db4ee;--q:#f0a04b;--ok:#5fd09a;--bad:#ff8b7b;--grid:#22313a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.8 "IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.3;margin:.3em 0 .2em;font-weight:700}
+h2{font-size:26px;margin:2em 0 .4em;font-weight:700}
+h3{font-size:19px;margin:1.2em 0 .2em}
+p{margin:.5em 0;max-width:68ch}
+.lead{color:var(--mute);font-size:19px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+canvas{width:100%;height:260px;display:block;background:var(--surface);border-radius:6px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin-top:12px}
+label{display:block;font-size:15px;color:var(--mute)}
+label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sig)}
+select{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.steps div{border-inline-start:4px solid var(--sig);padding:4px 12px;background:var(--surface)}
+.steps div:nth-child(2){border-color:var(--q)}.steps div:nth-child(3){border-color:var(--ok)}
+.bits{display:flex;gap:6px;direction:ltr;flex-wrap:wrap;margin:10px 0}
+.bit{width:34px;height:42px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;font:700 18px ui-monospace,Consolas,monospace;color:var(--mute)}
+.bit.on{background:var(--q);border-color:var(--q);color:#fff}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.out div{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:14px;color:var(--mute)}
+.out strong{display:block;font-size:19px;color:var(--ink);direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.f{direction:ltr;text-align:center;font:600 18px ui-monospace,Consolas,monospace;background:var(--bg);padding:10px;border-radius:8px;margin:10px 0;overflow-x:auto}
+.warn{color:var(--bad);font-weight:600;min-height:1.8em}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right}th{color:var(--mute);font-weight:600}
+.sar{direction:ltr;font:14px/1.7 ui-monospace,Consolas,monospace;color:var(--mute)}
+.sar .y{color:var(--ok)}.sar .n{color:var(--bad)}
+.q button{display:block;width:100%;text-align:right;font:inherit;padding:8px 12px;margin:6px 0;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.q button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.q button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--surface))}
+.q button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--surface))}
+.note{font-size:15px;color:var(--mute);min-height:1.6em}
+.sv{direction:ltr;overflow-x:auto}.sv svg{display:block;width:100%;min-width:560px;height:auto}
+.sv .w{stroke:var(--ink);stroke-width:1.8;fill:none}.sv .dot{fill:var(--ink)}
+.sv .r{fill:var(--surface);stroke:var(--ink);stroke-width:1.8}
+.sv .t{fill:var(--ink);font:600 15px 'IBM Plex Sans Arabic',sans-serif}.sv .s{fill:var(--mute);font:400 13px 'IBM Plex Sans Arabic',sans-serif}
+.sv .c{fill:var(--surface);stroke:var(--ink);stroke-width:1.8}.sv .c.on{fill:color-mix(in srgb,var(--ok) 25%,var(--surface));stroke:var(--ok)}
+.sv .led{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}.sv .led.on{fill:var(--q);stroke:var(--q)}
+.sv .wire.on{stroke:var(--q)}
+</style>
+</head>
+<body>
+<main>
+<h1>محوّل الإشارة التناظرية إلى رقمية (ADC)</h1>
+<p class="lead">كيف يحوّل المتحكم الدقيق أو الـ PLC جهد حسّاس الحرارة أو الضغط إلى رقم يفهمه؟ جرّب بنفسك: غيّر عدد البتات وعدد العيّنات وراقب ما يحدث للإشارة.</p>
+
+<div class="panel">
+<canvas id="c1" role="img" aria-label="رسم إشارة جيبية وعيّناتها المكمّمة"></canvas>
+<div class="ctl">
+<label>عدد البتات N: <b id="v1n">3</b><input id="n1" type="range" min="1" max="8" value="3"></label>
+<label>تردد العيّنات fs: <b id="v1s">400</b> Hz<input id="s1" type="range" min="20" max="1000" step="10" value="400"></label>
+<label>تردد الإشارة f: <b id="v1f">50</b> Hz<input id="f1" type="range" min="5" max="200" step="5" value="50"></label>
+</div>
+<p class="warn" id="w1"></p>
+<p class="note">الخط الأزرق الإشارة الأصلية، والنقاط البرتقالية القيم بعد التقطيع والتكميم، والخط المتقطع ما يعيد بناءه النظام الرقمي.</p>
+</div>
+
+<h2>ثلاث مراحل للتحويل</h2>
+<div class="steps">
+<div><h3>1. التقطيع (Sampling)</h3><p>أخذ قيمة الجهد على فترات زمنية ثابتة. عدد العيّنات في الثانية هو تردد العيّنات fs.</p></div>
+<div><h3>2. التكميم (Quantization)</h3><p>تقريب كل عيّنة إلى أقرب مستوى من 2<sup>N</sup> مستوى ممكن. هنا يحدث خطأ التكميم.</p></div>
+<div><h3>3. الترميز (Encoding)</h3><p>تحويل رقم المستوى إلى شيفرة ثنائية من N بت تُقرأ من الناقل الرقمي.</p></div>
+</div>
+
+<h2>القوانين الأساسية</h2>
+<div class="f">LSB = Vref / 2<sup>N</sup> &nbsp;&nbsp; Code = floor(Vin / LSB)</div>
+<div class="f">fs ≥ 2 × f<sub>max</sub> &nbsp;(Nyquist)</div>
+<p>الـ LSB هو أصغر تغيّر في الجهد يستطيع المحوّل تمييزه، وكلما زاد N صغر الـ LSB وارتفعت الدقة. أما شرط نيكويست فمخالفته تنتج ظاهرة التداخل (Aliasing): إشارة ببطء أبطأ من الحقيقة، كما ستجرب في الرسم أعلاه بزيادة f فوق نصف fs.</p>
+
+<h2>حاسبة المحوّل</h2>
+<div class="panel">
+<div class="ctl">
+<label>جهد المرجع Vref
+<select id="vr"><option value="5">5 V</option><option value="3.3">3.3 V</option><option value="10">10 V</option><option value="2.5">2.5 V</option></select></label>
+<label>عدد البتات N
+<select id="nb"><option>8</option><option selected>10</option><option>12</option><option>16</option></select></label>
+<label>جهد الدخل Vin: <b id="vv">1.80</b> V<input id="vi" type="range" min="0" max="1000" value="360"></label>
+</div>
+<div class="bits" id="bits" aria-label="الشيفرة الثنائية"></div>
+<div class="out">
+<div>دقة LSB<strong id="o1"></strong></div>
+<div>الشيفرة (عشري)<strong id="o2"></strong></div>
+<div>الجهد المعاد بناؤه<strong id="o3"></strong></div>
+<div>خطأ التكميم<strong id="o4"></strong></div>
+</div>
+<h3>كيف يصل محوّل SAR للنتيجة؟</h3>
+<p class="note">يختبر البتات من الأعلى إلى الأدنى: يضع البت 1، فإن زاد الجهد التجريبي عن Vin أعاده إلى 0.</p>
+<div class="sar" id="sar"></div>
+</div>
+
+<h2>أنواع المحولات</h2>
+<div class="panel tw"><table>
+<tr><th>النوع</th><th>السرعة</th><th>الدقة</th><th>أين تجده</th></tr>
+<tr><td>Flash</td><td>الأسرع (يحتاج 2<sup>N</sup>−1 مقارِن)</td><td>منخفضة إلى متوسطة</td><td>الرادار، الأوسيلوسكوب، الفيديو</td></tr>
+<tr><td>SAR</td><td>متوسطة (دورة ساعة لكل بت)</td><td>8 إلى 18 بت</td><td>المتحكمات الدقيقة (Arduino, STM32) ووحدات PLC التناظرية</td></tr>
+<tr><td>Sigma-Delta (Σ-Δ)</td><td>بطيئة نسبيًا</td><td>عالية جدًا (16 إلى 24 بت)</td><td>الموازين، قياس الحرارة، الصوت</td></tr>
+<tr><td>Dual-slope</td><td>بطيئة جدًا</td><td>عالية، تقاوم الضجيج</td><td>الملتيميتر الرقمي</td></tr>
+</table></div>
+
+<h2>الدائرة الداخلية: محوّل Flash بـ 3 بت</h2>
+<p>أسرع تصميم لأنه يقارن الدخل مع كل المستويات في نفس اللحظة. سلّم من 8 مقاومات متساوية يقسم Vref إلى 7 جهود مرجعية، وكل جهد يدخل مقارِنًا. حرّك Vin وراقب أي المقارِنات تنقلب.</p>
+<div class="panel">
+<div class="sv"><svg id="fl" viewBox="0 0 700 475" role="img" aria-label="دائرة محول Flash ثلاثي البتات"></svg></div>
+<div class="ctl"><label>جهد الدخل Vin: <b id="fv">3.50</b> V (Vref = 8 V فيكون LSB = 1 V)<input id="fi" type="range" min="0" max="8" step="0.05" value="3.5"></label></div>
+<div class="out">
+<div>كود المقارِنات (من الأعلى)<strong id="ft"></strong></div>
+<div>الخرج الثنائي D2 D1 D0<strong id="fb"></strong></div>
+<div>الخرج العشري<strong id="fd"></strong></div>
+</div>
+<p class="note">هذا الكود الحراري (Thermometer code) يحوّله المشفّر إلى ثنائي. ولو أردت 8 بت لاحتجت 255 مقارِنًا، ولذلك يغلو Flash ويستهلك طاقة عالية.</p>
+</div>
+
+<h2>تطبيق صناعي: حلقة 4-20 mA</h2>
+<p>الحسّاسات الصناعية ترسل تيارًا لا جهدًا لأنه لا يتأثر بطول الكبل. نضع مقاومة 250 Ω عند الدخل فنحصل على جهد من 1 V إلى 5 V.</p>
+<div class="panel">
+<div class="ctl"><label>التيار I: <b id="ma">12.0</b> mA<input id="mi" type="range" min="4" max="20" step="0.1" value="12"></label></div>
+<div class="out">
+<div>الجهد على 250 Ω<strong id="m1"></strong></div>
+<div>الشيفرة (10 بت، Vref 5V)<strong id="m2"></strong></div>
+<div>النسبة من المدى<strong id="m3"></strong></div>
+</div>
+<p class="note">لاحظ أن 4 mA تعطي الشيفرة 205 لا الصفر، وهذا يسمح لك بكشف قطع السلك: أي قراءة قرب الصفر تعني عطلاً لا قياسًا حقيقيًا.</p>
+</div>
+
+<h2>اختبر نفسك</h2>
+<div class="panel q" id="quiz"></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---- Canvas demo ---- */
+function draw(){
+  const c=$('c1'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  c.width=W*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);
+  const N=+$('n1').value,fs=+$('s1').value,f=+$('f1').value;
+  $('v1n').textContent=N+' ('+(2**N)+' مستوى)';$('v1s').textContent=fs;$('v1f').textContent=f;
+  $('w1').textContent=fs<2*f?'تحذير: fs أقل من 2f، والإشارة المعاد بناؤها ستكون خاطئة (Aliasing).':'';
+  const T=0.06,pad=14,L=2**N;
+  const X=t=>pad+t/T*(W-2*pad),Y=v=>H-pad-v*(H-2*pad);
+  g.strokeStyle=css('--grid');g.lineWidth=1;
+  for(let i=0;i<=L&&L<=32;i++){const y=Y(i/L);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  const s=t=>0.5+0.5*Math.sin(2*Math.PI*f*t);
+  g.strokeStyle=css('--sig');g.lineWidth=2;g.beginPath();
+  for(let x=0;x<=300;x++){const t=x/300*T;x?g.lineTo(X(t),Y(s(t))):g.moveTo(X(t),Y(s(t)))}g.stroke();
+  const pts=[];for(let t=0;t<=T;t+=1/fs){const code=Math.min(L-1,Math.floor(s(t)*L));pts.push([t,(code+0.5)/L])}
+  g.strokeStyle=css('--q');g.setLineDash([5,4]);g.beginPath();
+  pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();g.setLineDash([]);
+  g.fillStyle=css('--q');pts.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),3.5,0,7);g.fill()});
+}
+['n1','s1','f1'].forEach(i=>$(i).oninput=draw);addEventListener('resize',draw);
+
+/* ---- Calculator ---- */
+function calc(){
+  const Vr=+$('vr').value,N=+$('nb').value,Vin=+$('vi').value/1000*Vr;
+  $('vv').textContent=Vin.toFixed(2);
+  const lsb=Vr/2**N,code=Math.min(2**N-1,Math.floor(Vin/lsb)),vq=code*lsb;
+  const bin=code.toString(2).padStart(N,'0');
+  $('bits').innerHTML=[...bin].map(b=>`<span class="bit${b==='1'?' on':''}">${b}</span>`).join('');
+  $('o1').textContent=(lsb*1000<10?(lsb*1000).toFixed(3):(lsb*1000).toFixed(1))+' mV';
+  $('o2').textContent=code;$('o3').textContent=vq.toFixed(4)+' V';
+  $('o4').textContent=((Vin-vq)*1000).toFixed(3)+' mV';
+  let acc=0,h='';
+  for(let i=N-1;i>=0;i--){const t=acc+2**i,v=t*lsb,ok=v<=Vin;if(ok)acc=t;
+    h+=`<div>bit ${i}: ${v.toFixed(3)} V ${ok?'≤':'>'} ${Vin.toFixed(3)} V → <span class="${ok?'y':'n'}">${ok?1:0}</span></div>`}
+  $('sar').innerHTML=h;
+}
+['vr','nb','vi'].forEach(i=>$(i).oninput=calc);
+
+/* ---- Flash circuit ---- */
+const Y=k=>40+47.5*k;let fs='';
+fs+='<line class="w" x1="120" y1="40" x2="120" y2="420"/>';
+for(let i=0;i<8;i++){const yc=Y(i)+23.75;fs+=`<rect class="r" x="111" y="${yc-14}" width="18" height="28"/><text class="s" x="100" y="${yc+5}" text-anchor="end">R</text>`}
+fs+='<text class="t" x="120" y="26" text-anchor="middle">Vref = 8 V</text><path class="w" d="M120 420V428M106 428H134M112 434H128M117 440H123"/>';
+fs+='<line class="w" x1="220" y1="70" x2="220" y2="445"/><text class="t" x="220" y="466" text-anchor="middle">Vin</text>';
+for(let k=1;k<=7;k++){const y=Y(k);
+ fs+=`<path class="w" d="M120 ${y}H190V${y+8}H260"/><circle class="dot" cx="120" cy="${y}" r="3.5"/><text class="s" x="150" y="${y-5}">${8-k} V</text>`;
+ fs+=`<path class="w" d="M220 ${y-8}H260"/><circle class="dot" cx="220" cy="${y-8}" r="3.5"/>`;
+ fs+=`<path id="cp${k}" class="c" d="M260 ${y-21}V${y+21}L312 ${y}Z"/><text class="s" x="264" y="${y-4}">+</text><text class="s" x="264" y="${y+16}">−</text>`;
+ fs+=`<path id="wo${k}" class="w wire" d="M312 ${y}H480"/><circle id="lp${k}" class="led" cx="440" cy="${y}" r="8"/>`}
+fs+='<text class="s" x="286" y="28" text-anchor="middle">مقارِنات</text>';
+fs+='<rect class="r" x="480" y="40" width="90" height="390" rx="6"/><text class="t" x="525" y="228" text-anchor="middle">مشفّر</text><text class="t" x="525" y="250" text-anchor="middle">أولوية</text>';
+[2,1,0].forEach((b,i)=>{const y=130+i*110;
+ fs+=`<path class="w" d="M570 ${y}H623"/><circle id="dc${b}" class="led" cx="637" cy="${y}" r="14"/><text id="dx${b}" class="t" x="637" y="${y+5}" text-anchor="middle">0</text><text class="s" x="662" y="${y+5}">D${b}</text>`});
+$('fl').innerHTML=fs;
+function flash(){
+ const v=+$('fi').value;$('fv').textContent=v.toFixed(2);
+ let t='',n=0;
+ for(let k=1;k<=7;k++){const on=v>=8-k;if(on)n++;t+=on?1:0;
+  $('cp'+k).setAttribute('class','c'+(on?' on':''));$('lp'+k).setAttribute('class','led'+(on?' on':''));$('wo'+k).setAttribute('class','w wire'+(on?' on':''))}
+ for(let b=0;b<3;b++){const x=(n>>b)&1;$('dc'+b).setAttribute('class','led'+(x?' on':''));$('dx'+b).textContent=x;$('dx'+b).style.fill=x?'#fff':''}
+ $('ft').textContent=t;$('fb').textContent=n.toString(2).padStart(3,'0');$('fd').textContent=n;
+}
+$('fi').oninput=flash;
+
+/* ---- 4-20 mA ---- */
+function loop(){
+  const I=+$('mi').value,V=I*0.25;
+  $('ma').textContent=I.toFixed(1);$('m1').textContent=V.toFixed(2)+' V';
+  $('m2').textContent=Math.min(1023,Math.floor(V/5*1024));$('m3').textContent=((I-4)/16*100).toFixed(1)+' %';
+}
+$('mi').oninput=loop;
+
+/* ---- Quiz ---- */
+const Q=[
+ ['محوّل 12 بت وجهد مرجع 4.096 V. كم قيمة LSB؟',['0.5 mV','1 mV','4 mV'],1,'4.096 ÷ 4096 = 1 mV.'],
+ ['إشارة أقصى ترددها 2 kHz. ما أقل تردد عيّنات صحيح نظريًا؟',['2 kHz','4 kHz','1 kHz'],1,'fs ≥ 2 × fmax = 4 kHz، وفي العمل نختار أعلى بهامش أمان.'],
+ ['أي نوع يناسب ميزانًا إلكترونيًا يحتاج دقة 24 بت وسرعة منخفضة؟',['Flash','SAR','Sigma-Delta'],2,'Σ-Δ يعطي دقة عالية مقابل سرعة أقل.'],
+ ['قرأ دخل 4-20 mA شيفرة قريبة من الصفر. التفسير الأرجح؟',['الحسّاس يقيس أدنى قيمة','انقطاع في السلك','الـ ADC تالف'],1,'القيمة الحية الأدنى هي 4 mA، فالقراءة تحتها تعني عطلاً في الحلقة.']
+];
+$('quiz').innerHTML=Q.map((q,i)=>`<h3>${i+1}. ${q[0]}</h3>`+q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')+`<p class="note" id="fb${i}"></p>`).join('');
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.q,j=+b.dataset.o,q=Q[i],ok=j===q[2];
+  document.querySelectorAll(`[data-q="${i}"]`).forEach(x=>x.className='');
+  b.className=ok?'right':'wrong';$('fb'+i).textContent=ok?'صحيح. '+q[3]:'حاول مرة أخرى.'};
+
+draw();calc();flash();loop();
+</script>
+</body>
+</html>
